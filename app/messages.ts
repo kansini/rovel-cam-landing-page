@@ -1,3 +1,4 @@
+export const contactEmail = 'flood_flink@163.com'
 export const messages = {
   zh: {
     title: 'Rovel Cam · 胶片相机',
@@ -7,6 +8,9 @@ export const messages = {
     tag: ['按下快门，', '把答案交给时间', '。'],
     finish: '机身外观',
     top: '回到顶部',
+    privacy: '隐私政策',
+    contact: '联系我们',
+    home: '返回首页',
     scroll: '向下滚动',
     names: ['经典银黑', '曜石黑', '干邑棕', '烈焰红黑', '宝石红'],
     load: {
@@ -39,6 +43,9 @@ export const messages = {
     tag: ['Press the shutter. ', 'Let time do the rest', '.'],
     finish: 'Finish',
     top: 'Back to top',
+    privacy: 'Privacy Policy',
+    contact: 'Contact us',
+    home: 'Back home',
     scroll: 'Scroll down',
     names: [
       'Classic Silver',

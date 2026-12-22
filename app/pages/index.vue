@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import { messages } from '~/messages'
-
-const locale = ref<'zh' | 'en'>('zh')
-const t = computed(() => messages[locale.value])
+const { locale, t } = useLanguage()
 useHead(() => ({
   htmlAttrs: { lang: locale.value === 'en' ? 'en' : 'zh-CN' },
   title: t.value.title,
@@ -27,22 +24,12 @@ const landing = useTemplateRef('landing')
 const { $gsap, $ScrollTrigger } = useNuxtApp()
 let motion: ReturnType<typeof $gsap.matchMedia> | undefined
 
-watch(locale, async (value) => {
-  try {
-    localStorage.setItem('rovel-language', value)
-  } catch {
-    /* Storage may be disabled. */
-  }
+watch(locale, async () => {
   await nextTick()
   $ScrollTrigger.refresh()
 })
 
 onMounted(() => {
-  try {
-    if (localStorage.getItem('rovel-language') === 'en') locale.value = 'en'
-  } catch {
-    /* Keep Chinese as the default. */
-  }
   const root = landing.value!
   motion = $gsap.matchMedia(root)
   motion.add('(prefers-reduced-motion: no-preference)', () => {
@@ -259,29 +246,7 @@ onBeforeUnmount(() => motion?.revert())
         >
       </nav>
       <div class="actions">
-        <div
-          class="languages"
-          :data-locale="locale"
-          role="group"
-          :aria-label="locale === 'zh' ? '语言' : 'Language'"
-        >
-          <button
-            lang="zh-CN"
-            aria-label="中文"
-            :aria-pressed="locale === 'zh'"
-            @click="locale = 'zh'"
-          >
-            中
-          </button>
-          <button
-            lang="en"
-            aria-label="English"
-            :aria-pressed="locale === 'en'"
-            @click="locale = 'en'"
-          >
-            Eng
-          </button>
-        </div>
+        <LanguageSwitch />
         <a class="action" href="#load">{{ t.action }} ↓</a>
       </div>
     </header>
@@ -395,8 +360,6 @@ onBeforeUnmount(() => motion?.revert())
         <p>{{ t.tag.join('') }}</p>
       </div>
     </main>
-    <footer>
-      © ROVEL CAM <a href="#top">{{ t.top }} ↑</a>
-    </footer>
+    <SiteFooter />
   </div>
 </template>
