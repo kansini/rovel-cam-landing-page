@@ -49,7 +49,7 @@ const href = /^\d+$/.test(store) ? 'https://apps.apple.com/app/id' + store : sto
 }
 header .ios-download {
   font-size: 18px;
-  @media (max-width: 760px) { font-size: 16px; }
+  @media (max-width: 760px) { display: none; }
 }
 .end .ios-download { margin-top: 38px; }
 </style>
