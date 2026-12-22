@@ -19,7 +19,7 @@ const finishes = [
   },
   { id: 'ruby', color: '#970c15' },
 ]
-const selected = ref(0)
+const selected = ref(1)
 const landing = useTemplateRef('landing')
 const { $gsap, $ScrollTrigger } = useNuxtApp()
 let motion: ReturnType<typeof $gsap.matchMedia> | undefined
@@ -51,29 +51,26 @@ onMounted(() => {
       duration: 1,
       ease: 'power3.out',
     })
-    // Separate scroll transforms from the one-time entrance on the inner body.
-    gsap.to('.camera', {
-      yPercent: () => (window.innerWidth <= 760 ? 21 : 35),
-      rotation: -1,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '.hero',
-        start: 'top top',
-        end: 'bottom top',
-        scrub: 0.32,
-        invalidateOnRefresh: true,
-      },
-    })
-    gsap.to('h1', {
-      yPercent: -28,
-      opacity: 0.25,
-      scrollTrigger: {
-        trigger: '.hero',
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true,
-      },
-    })
+    const stacked = () => window.matchMedia('(max-width: 760px)').matches
+    // Browsers without native view timelines share one scroll clock.
+    if (!CSS.supports('animation-range: exit-crossing 0% exit-crossing 100%')) {
+      gsap.timeline({
+        defaults: { duration: 1, ease: 'none' },
+        scrollTrigger: {
+          trigger: '.hero',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      })
+        .to('.camera', { yPercent: () => stacked() ? 21 : 35, rotation: -1 }, 0)
+        .to('.hero h1', { yPercent: -54, opacity: 0.25 }, 0)
+        .to('.micro, .slogan', {
+          y: (i: number) => stacked() ? innerWidth * (0.03 + i * 0.01) : -72 + i * 14,
+          duration: 0.72,
+        }, 0)
+    }
     const loading = gsap.timeline({
       scrollTrigger: {
         trigger: '.spool',
@@ -85,7 +82,6 @@ onMounted(() => {
       },
     })
     // In the stacked layout, carry the roll along the margin past the copy.
-    const stacked = () => window.matchMedia('(max-width: 760px)').matches
     loading
       .to(
         '.film',
@@ -205,28 +201,61 @@ onMounted(() => {
         scrub: 0.5,
       },
     })
-    for (const copy of root.querySelectorAll('section h2')) {
-      gsap.from(copy.parentElement!.children, {
-        y: 22,
+    // Measure the stationary container so moving text never shifts its own trigger.
+    for (const heading of root.querySelectorAll<HTMLElement>('section h2')) {
+      const block = heading.parentElement!
+      // Keep the outer lines inside the section padding and the finder crop.
+      const travel = (i: number) => {
+        if (stacked()) return [40, 31, 20][i]!
+        const distance = Math.min(96, innerWidth * 0.065)
+        if (block.classList.contains('copy')) {
+          const room = (block.firstElementChild as HTMLElement).offsetTop
+          return Math.max(0, Math.min(distance, room - 6)) * (1 - i * 0.12)
+        }
+        return distance * (1 - i * 0.15)
+      }
+      gsap.fromTo(block.children, { y: travel }, {
+        y: (i: number) => -travel(i),
+        ease: 'sine.inOut',
+        scrollTrigger: {
+          trigger: block,
+          start: 'center 95%',
+          end: 'center 5%',
+          scrub: 0.2,
+          invalidateOnRefresh: true,
+        },
+      })
+      gsap.from(block.children, {
         opacity: 0,
         stagger: 0.08,
         duration: 0.65,
         ease: 'power2.out',
-        scrollTrigger: { trigger: copy, start: 'top 96%', once: true },
+        scrollTrigger: { trigger: block, start: 'top 96%', once: true },
       })
     }
+    gsap.from('.end h2, .end p', {
+      y: (i: number) => (i ? 46 : 60) * (stacked() ? 0.6 : 1),
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.end',
+        start: 'top bottom',
+        end: 'bottom bottom',
+        scrub: 0.2,
+        invalidateOnRefresh: true,
+      },
+    })
   })
 })
 onBeforeUnmount(() => motion?.revert())
 </script>
 
 <template>
-  <div ref="landing">
-    <header id="top">
+  <div id="top" ref="landing">
+    <SiteHeader>
       <a class="brand" href="#top"
         ><img src="/images/logo.webp" alt="" />Rovel Cam</a
       >
-      <nav>
+      <nav data-copy>
         <a
           v-for="(id, i) in ['load', 'shoot', 'develop', 'album']"
           :key="id"
@@ -236,22 +265,24 @@ onBeforeUnmount(() => motion?.revert())
       </nav>
       <div class="actions">
         <LanguageSwitch />
-        <a class="action" href="#load">{{ t.action }} ↓</a>
+        <ThemeSwitch />
+        <a class="action" href="#load"
+          ><span data-copy>{{ t.action }}</span> ↓</a
+        >
+        <IosDownload />
       </div>
-    </header>
+    </SiteHeader>
     <main>
       <div class="hero">
         <h1>Rovel Cam</h1>
         <div class="camera">
           <div class="camera-body">
-            <img
+            <CameraFinish
               v-for="(finish, i) in finishes"
               :key="finish.id"
-              :src="'/images/' + finish.id + '.webp'"
-              :alt="t.names[i]"
-              :aria-hidden="i !== selected"
-              :class="{ active: i === selected }"
-              :fetchpriority="i === 0 ? 'high' : 'low'"
+              :finish="finish.id"
+              :label="t.names[i]"
+              :active="i === selected"
             />
           </div>
         </div>
@@ -261,7 +292,7 @@ onBeforeUnmount(() => motion?.revert())
         <div class="meta">
           <div>
             <div class="micro">35MM FILM CAMERA APP</div>
-            <div class="slogan">
+            <div class="slogan" data-copy>
               {{ t.tag[0] }}<br />{{ t.tag[1] }}<i>{{ t.tag[2] }}</i>
             </div>
           </div>
@@ -269,9 +300,11 @@ onBeforeUnmount(() => motion?.revert())
             >SCROLL<span>↓</span></a
           >
           <div class="pick">
-            {{ t.finish }}　/　<span aria-live="polite">{{
-              t.names[selected]
-            }}</span>
+            <div data-copy>
+              {{ t.finish }}　/　<span aria-live="polite">{{
+                t.names[selected]
+              }}</span>
+            </div>
             <div class="palette">
               <button
                 v-for="(finish, i) in finishes"
@@ -286,24 +319,40 @@ onBeforeUnmount(() => motion?.revert())
             </div>
           </div>
         </div>
+        <a class="action mobile-explore" href="#load">
+          <span data-copy>{{ t.action }}</span> ↓
+        </a>
       </div>
       <section class="row dark" id="load">
         <div>
           <div class="number">01　/　LOAD</div>
-          <h2>{{ t.load.heading[0] }}<br />{{ t.load.heading[1] }}</h2>
-          <p>
+          <h2 data-copy>
+            {{ t.load.heading[0] }}<br />{{ t.load.heading[1] }}
+          </h2>
+          <p data-copy>
             {{ t.load.body }}
           </p>
         </div>
         <div class="stages">
-          <img src="/images/loaded.webp" :alt="t.load.alt" />
+          <img src="/images/chamber.webp" :alt="t.load.alt" />
           <FilmCartridge />
           <div class="rear-door" aria-hidden="true"></div>
         </div>
       </section>
       <section class="shoot" id="shoot">
         <figure class="finder">
-          <img src="/images/finder.webp" :alt="t.shoot.alt" />
+          <img src="/images/viewfinder.webp" :alt="t.shoot.alt" />
+          <div class="finder-scene" aria-hidden="true">
+            <img src="/images/rainy-coast.webp" alt="" />
+            <svg viewBox="0 0 400 400" width="100%" height="100%" fill="none"
+              stroke="#fff9e9" stroke-width="1.6">
+              <path opacity=".5" d="M40 70V40H70 M330 40H360V70 M360 330V360H330 M70 360H40V330" />
+              <g opacity=".8">
+                <circle cx="200" cy="200" r="48" />
+                <path d="M169 200H231" />
+              </g>
+            </svg>
+          </div>
           <div class="shutter"></div>
           <div class="counter" aria-hidden="true">
             <span>01<br />02</span>
@@ -311,8 +360,10 @@ onBeforeUnmount(() => motion?.revert())
         </figure>
         <div class="copy">
           <div class="number">02　/　SHOOT</div>
-          <h2>{{ t.shoot.heading[0] }}<br />{{ t.shoot.heading[1] }}</h2>
-          <p>
+          <h2 data-copy>
+            {{ t.shoot.heading[0] }}<br />{{ t.shoot.heading[1] }}
+          </h2>
+          <p data-copy>
             {{ t.shoot.body }}
           </p>
         </div>
@@ -324,8 +375,10 @@ onBeforeUnmount(() => motion?.revert())
         </figure>
         <div>
           <div class="number">03　/　DEVELOP</div>
-          <h2>{{ t.develop.heading[0] }}<br />{{ t.develop.heading[1] }}</h2>
-          <p>
+          <h2 data-copy>
+            {{ t.develop.heading[0] }}<br />{{ t.develop.heading[1] }}
+          </h2>
+          <p data-copy>
             {{ t.develop.body }}
           </p>
         </div>
@@ -333,8 +386,10 @@ onBeforeUnmount(() => motion?.revert())
       <section class="row dark" id="album">
         <div>
           <div class="number">04　/　ALBUM</div>
-          <h2>{{ t.album.heading[0] }}<br />{{ t.album.heading[1] }}</h2>
-          <p>
+          <h2 data-copy>
+            {{ t.album.heading[0] }}<br />{{ t.album.heading[1] }}
+          </h2>
+          <p data-copy>
             {{ t.album.body }}
           </p>
         </div>
@@ -343,7 +398,8 @@ onBeforeUnmount(() => motion?.revert())
       <div class="end">
         <img src="/images/logo.webp" alt="Rovel Cam" />
         <h2>Rovel Cam</h2>
-        <p>{{ t.tag.join('') }}</p>
+        <p data-copy>{{ t.tag.join('') }}</p>
+        <IosDownload />
       </div>
     </main>
     <SiteFooter />

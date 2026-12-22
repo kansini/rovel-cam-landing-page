@@ -1,7 +1,7 @@
 export const contactEmail = 'flood_flink@163.com'
 export const messages = {
   zh: {
-    title: 'Rovel Cam · 胶片相机',
+    title: 'Rovel Cam · 一卷相机',
     description: '从装卷、过片到暗房冲印，用 Rovel Cam 体验胶片摄影。',
     nav: ['装卷', '拍摄', '暗房', '相册'],
     action: '探索相机',
@@ -9,6 +9,7 @@ export const messages = {
     finish: '机身外观',
     top: '回到顶部',
     privacy: '隐私政策',
+    support: '技术支持',
     contact: '联系我们',
     home: '返回首页',
     scroll: '向下滚动',
@@ -19,9 +20,9 @@ export const messages = {
       alt: '胶卷装入片仓，片头固定在右侧收卷轴',
     },
     shoot: {
-      heading: ['拍完这一张，', '拨一下过片轮。'],
+      heading: ['拍完这一张，', '拨杆过片。'],
       body: '取景器里只有眼前的风景。快门响过，没有回放。等拍完整卷，再看那天的光是什么颜色。',
-      alt: '取景器里的湖边落日',
+      alt: '方形取景器中的雨雾海岸与撑红伞的背影，左右显示感光度、快门速度、变焦和定时器',
     },
     develop: {
       heading: ['在暗房里，', '等影像浮现。'],
@@ -44,6 +45,7 @@ export const messages = {
     finish: 'Finish',
     top: 'Back to top',
     privacy: 'Privacy Policy',
+    support: 'Support',
     contact: 'Contact us',
     home: 'Back home',
     scroll: 'Scroll down',
@@ -60,9 +62,9 @@ export const messages = {
       alt: 'Film threaded from the cartridge to the take-up spool',
     },
     shoot: {
-      heading: ['Take a shot.', 'Wind the film.'],
+      heading: ['Take a shot.', 'Advance the film.'],
       body: 'The viewfinder shows the scene as it is. There’s no instant replay. Finish the roll to see how the light came through.',
-      alt: 'A lakeside sunset in the viewfinder',
+      alt: 'A person holding a red umbrella by the misty sea in the square viewfinder with ISO, shutter speed, zoom and timer controls',
     },
     develop: {
       heading: ['Watch the image', 'come to life.'],

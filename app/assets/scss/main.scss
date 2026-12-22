@@ -1,5 +1,7 @@
 :root {
   --paper: #f5f2ea;
+  --canvas: var(--paper);
+  --rule: #19191540;
   --ink: #191915;
   --red: #ae1009;
   --edge: 5vw;
@@ -18,11 +20,12 @@ iframe {
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 92px;
 }
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--canvas);
   color: var(--ink);
   font: 15px Arial,
   'PingFang SC',
@@ -48,8 +51,30 @@ footer,
 
 header {
   padding: 22px var(--edge);
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 3;
+  // Fade in one glass layer without resizing the blur kernel on each frame.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--canvas) 82%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 #80756438;
+    opacity: min(1, var(--glass) * 2);
+    @supports (animation-timeline: scroll(root)) {
+      animation: frost linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 80px;
+    }
+  }
+}
+@keyframes frost {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .brand {
@@ -115,7 +140,7 @@ footer a:is(:hover, :focus-visible) {
 
 .action {
   background: var(--ink);
-  color: white;
+  color: var(--canvas);
   border-radius: 30px;
   padding: 13px 23px;
   font-size: 14px;
@@ -161,13 +186,7 @@ h1 {
   left: 26%;
   width: 48%;
   transform: rotate(-8deg);
-  filter: drop-shadow(0 2px 2px #21170470) drop-shadow(-1vw 2.3vw 1.7vw #35220b55);
-}
 
-.camera img {
-  display: block;
-  width: 100%;
-  border-radius: 5.4%/11%;
 }
 
 .spool {
@@ -267,7 +286,7 @@ section {
 }
 
 .number {
-  color: #ba2418;
+  color: var(--red);
   font-weight: bold;
 }
 
@@ -369,11 +388,12 @@ p {
 footer {
   padding: 28px 0;
   margin: 0 var(--edge);
-  border-top: 1px solid #19191540;
+  border-top: 1px solid var(--rule);
   font: var(--mono);
 }
 
 @media (max-width: 760px) {
+  html { scroll-padding-top: 74px; }
   header {
     padding-block: 17px;
   }
@@ -486,19 +506,7 @@ figure img,
 }
 
 .camera {
-  aspect-ratio: 1846/852;
-}
-
-.camera img {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 0.35s;
-}
-
-.camera img.active {
-  opacity: 1;
+  aspect-ratio: 2796/1290;
 }
 
 .spool {
@@ -532,47 +540,80 @@ figure img,
 
 .rear-door {
   position: absolute;
-  inset: 26.8% 16.5% 5.3% 13.9%;
+  inset: 26.8% 16.5% 5.3% 14.9%;
   transform-origin: right center;
   visibility: hidden;
   border-radius: 5% / 11%;
-  background: url('/images/closed.webp') 45.7% 83.5% / 143.68% 147.28%;
+  background: url('/images/lid.webp') -14.9cqw -12.365cqw / 100cqw auto;
   box-shadow: inset 0 0 0 1px #543a24,
   -2px 2px 4px #000b;
   backface-visibility: hidden;
 }
 
 .finder {
-  aspect-ratio: 1671/941;
+  aspect-ratio: 2796/1290;
   container-type: inline-size;
 }
 
+// Keep the system camera indicator outside the product preview.
+.finder::before {
+  content: '';
+  position: absolute;
+  inset: 34% auto auto 0;
+  width: 5.5%;
+  height: 32%;
+  background: url('/images/viewfinder.webp') -5.55cqw -15.69cqw / 100cqw auto;
+  transform: scaleX(-1);
+}
+
+.finder-scene,
 .shutter {
   position: absolute;
-  inset: 33.5% 27% 23% 27%;
-  border-radius: 12%/24%;
-  background: #100a06;
+  inset: 20.6% 37% 21.8% 36.4%;
+}
+
+.finder-scene {
+  overflow: hidden;
+  background: #100c08;
+  img, svg {
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    inset: 0;
+  }
+  svg:last-child {
+    background: radial-gradient(circle, transparent 36%, #160c0440 69%, #090502bb 100%);
+    filter: drop-shadow(0 1px 1px #0005);
+  }
+}
+
+.shutter {
+  background: #040302;
   transform: scaleY(0);
 }
 
 .counter {
   position: absolute;
-  top: 33.4%;
-  left: 84.8%;
-  width: 4.25%;
-  height: 5.15%;
-  background: #f1d6b6;
-  box-shadow: inset 0 0 0.5cqw #692e0e;
+  top: 15.25%;
+  left: 90.1%;
+  width: 2.65%;
+  height: 4.7%;
+  background: #f7ddba;
   overflow: hidden;
-  font: bold 2.3cqw/2.91cqw monospace;
+  font: 900 1.85cqw/2.17cqw monospace;
   text-align: center;
   color: #2d180b;
 }
+.counter span { display:block; }
 
-.counter span {
-  display: block;
+@media (min-width: 761px) {
+  .shoot > .copy {
+    padding: 0 0 0 3vw;
+    background: linear-gradient(90deg, #100b06ed 0%, #100b06b8 19%, transparent 24%);
+  }
+  .shoot h2 {font-size: 2.6vw; margin:1.5vw 0;}
+  .shoot p {width: 18.5vw; font-size:clamp(12px,1.08vw,20px);line-height:1.65;}
 }
-
 .tray {
   aspect-ratio: 1669/942;
 }
@@ -606,7 +647,6 @@ figure img,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .camera img,
   .palette button {
     transition: none;
   }
@@ -621,6 +661,49 @@ figure img,
 .camera-body {
   position: absolute;
   inset: 0;
+  border-radius: 4.6% / 10%;
+  box-shadow: 0 2px 4px #21170470, -1vw 2.3vw 3.4vw #35220b55;
+}
+
+@keyframes camera-drift {
+  from { transform: translateY(0) rotate(-8deg); }
+  to { transform: translateY(var(--camera-shift)) rotate(-1deg); }
+}
+@keyframes title-drift {
+  to { transform: translateY(-54%); opacity: 0.25; }
+}
+@keyframes caption-drift {
+  to { transform: translateY(var(--caption-shift)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .camera, .film { will-change: transform; }
+
+  @supports (animation-range: exit-crossing 0% exit-crossing 100%) {
+    .hero {
+      view-timeline: --hero block;
+      view-timeline-inset: 0;
+      --camera-shift: 35%;
+      .micro { --caption-shift: -72px; }
+      .slogan { --caption-shift: -58px; }
+      @media (max-width: 760px) {
+        --camera-shift: 21%;
+        .micro { --caption-shift: 3vw; }
+        .slogan { --caption-shift: 4vw; }
+      }
+
+      .camera { animation-name: camera-drift; }
+      h1 { animation-name: title-drift; }
+      .micro, .slogan { animation-name: caption-drift; }
+      .camera, h1, .micro, .slogan {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --hero;
+        animation-range: exit-crossing 0% exit-crossing 100%;
+      }
+      .micro, .slogan { animation-range-end: exit-crossing 72%; }
+    }
+  }
 }
 
 .actions,
@@ -719,5 +802,86 @@ html:lang(en) .slogan {
   }
   .action {
     padding-inline: 8px;
+  }
+}
+
+// Keep the camera, film and language switch stationary as the copy changes.
+.actions .action {
+  min-width: calc(5em + 46px);
+  line-height: 20px;
+  text-align: center;
+  white-space: nowrap;
+
+  span { display: inline-block; }
+}
+.pick [data-copy] { line-height: 20px; }
+
+@media (max-width: 760px) {
+  .actions .action { min-width: calc(5em + 24px); line-height: 17px; }
+  .slogan { min-height: 21.12vw; }
+}
+@media (max-width: 360px) {
+  .actions .action { min-width: calc(5em + 16px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-copy] {
+    transition: filter 260ms ease-out, translate 300ms cubic-bezier(.2,.75,.25,1);
+  }
+  body:has(.languages[data-changing]) [data-copy] {
+    filter: blur(3px) opacity(0);
+    translate: 0 3px;
+    transition-duration: 100ms;
+    transition-timing-function: ease-in;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #171614;
+  --ink: #f2ebde;
+  --red: #ff866b;
+  --rule: #f2ebde40;
+
+  .dark { background: #100f0e; }
+  .hero {
+    background: radial-gradient(ellipse closest-side at 50% 49%, #48352980, transparent);
+  }
+  .palette button { border-color: #f2ebde66; }
+  .languages {
+    background: #272522;
+    box-shadow: inset 0 1px 4px #0009, 0 1px #ffffff24;
+    &::before {
+      background: linear-gradient(#48443f, #35312c);
+      box-shadow: inset 0 1px #ffffff33, 0 1px 4px #0006;
+    }
+    button:not([aria-pressed='true']):not(:hover) { color: #cec6ba; }
+  }
+}
+
+@media (min-width: 761px) and (max-width: 880px) {
+  nav { gap: 2vw; font-size: 13px; }
+  .brand { font-size: 19px; gap: 8px; }
+}
+@media (max-width: 410px) {
+  .brand { font-size: 16px; gap: 4px; }
+  .brand img { width: 34px; }
+}
+.mobile-explore { display: none; }
+@media (max-width: 980px) {
+  .actions .action { display: none; }
+}
+@media (max-width: 760px) {
+  .mobile-explore {
+    display: block;
+    width: fit-content;
+    margin: 26px auto 0;
+    padding: 13px 22px;
+  }
+}
+@media (max-width: 439px) {
+  header:has(.action) .brand {
+    font-size: 0;
+    gap: 0;
   }
 }

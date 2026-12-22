@@ -1,6 +1,13 @@
 <script setup lang="ts">
-import { contactEmail } from '~/messages'
-const { locale, t } = useLanguage()
+definePageMeta({
+  middleware(to) {
+    if (to.query.tab === 'support') {
+      return navigateTo({ path: '/support', hash: to.hash }, { replace: true })
+    }
+  },
+})
+
+const { locale } = useLanguage()
 const policy = {
   zh: {
     intro: '这份政策说明 Rovel Cam 应用和官网如何处理你的信息。',
@@ -19,7 +26,7 @@ const policy = {
       ],
       [
         '访问官网',
-        '官网在浏览器本地保存你选择的语言。清除本站数据即可移除该偏好。访问网页时，托管服务商 Netlify 会接收加载页面所需的网络请求，包括 IP 地址和请求路径。',
+        '官网在浏览器本地保存你选择的语言和显示主题。清除本站数据即可移除这些偏好。访问网页时，托管服务商 Netlify 会接收加载页面所需的网络请求，包括 IP 地址和请求路径。',
       ],
     ],
     mail: '如果你有隐私问题或希望删除往来邮件，请联系下方邮箱。我们会使用你提供的邮箱地址和邮件内容处理请求。请勿附上无关的私人照片。',
@@ -42,75 +49,14 @@ const policy = {
       ],
       [
         'Website visits',
-        'The website stores your language choice in your browser. Clear the site’s data to remove this preference. Our hosting provider, Netlify, receives network requests to serve the website, including your IP address and the requested path.',
+        'The website stores your language and theme choices in your browser. Clear the site’s data to remove these preferences. Our hosting provider, Netlify, receives network requests to serve the website, including your IP address and the requested path.',
       ],
     ],
     mail: 'For privacy questions or to request deletion of correspondence, email us below. We use your email address and message to handle your request. Please leave out unrelated personal photos.',
   },
 }
-const copy = computed(() => policy[locale.value])
-useHead(() => ({
-  title: t.value.privacy + ' · Rovel Cam',
-  htmlAttrs: { lang: locale.value === 'zh' ? 'zh-CN' : 'en' },
-  meta: [{ name: 'description', content: copy.value.intro }],
-}))
 </script>
 
 <template>
-  <div>
-    <header id="top">
-      <NuxtLink class="brand" to="/"
-        ><img src="/images/logo.webp" alt="" />Rovel Cam</NuxtLink
-      >
-      <LanguageSwitch />
-    </header>
-    <main>
-      <NuxtLink class="back" to="/">← {{ t.home }}</NuxtLink>
-      <h1>{{ t.privacy }}</h1>
-      <p>{{ copy.intro }}</p>
-      <article v-for="[heading, body] in copy.sections" :key="heading">
-        <h2>{{ heading }}</h2>
-        <p>{{ body }}</p>
-      </article>
-      <article>
-        <h2>{{ t.contact }}</h2>
-        <p>{{ copy.mail }}</p>
-        <a :href="'mailto:' + contactEmail">{{ contactEmail }}</a>
-      </article>
-    </main>
-    <SiteFooter />
-  </div>
+  <InfoPage :support="false" :copy="policy[locale]" />
 </template>
-<style scoped>
-main {
-  width: min(88%, 720px);
-  margin: clamp(36px, 6vw, 96px) auto 80px;
-}
-main a {
-  color: var(--red);
-  display: inline-block;
-  padding-block: 12px;
-}
-h1 {
-  font-size: clamp(36px, 7vw, 76px);
-  letter-spacing: -0.05em;
-  text-align: left;
-  margin: 24px 0;
-  white-space: normal;
-  line-height: 1.14;
-}
-article {
-  border-top: 1px solid #19191530;
-  margin-top: 32px;
-}
-main article h2 {
-  font-size: 23px;
-  margin: 24px 0 12px;
-  letter-spacing: -0.02em;
-}
-p {
-  font-size: 16px;
-  max-width: none;
-  line-height: 1.85;
-}
-</style>
