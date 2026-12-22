@@ -1,25 +1,48 @@
 <script setup lang="ts">
+import { messages } from '~/messages'
+
+const locale = ref<'zh' | 'en'>('zh')
+const t = computed(() => messages[locale.value])
+useHead(() => ({
+  htmlAttrs: { lang: locale.value === 'en' ? 'en' : 'zh-CN' },
+  title: t.value.title,
+  meta: [{ name: 'description', content: t.value.description }],
+}))
+
 const finishes = [
   {
     id: 'silver',
-    name: '经典银黑',
     color: 'linear-gradient(135deg,#fff,#999)',
   },
-  { id: 'black', name: '曜石黑', color: '#222' },
-  { id: 'cognac', name: '干邑棕', color: '#97532e' },
+  { id: 'black', color: '#222' },
+  { id: 'cognac', color: '#97532e' },
   {
     id: 'red-black',
-    name: '烈焰红黑',
     color: 'linear-gradient(135deg,#c5180e 50%,#222 50%)',
   },
-  { id: 'ruby', name: '宝石红', color: '#970c15' },
+  { id: 'ruby', color: '#970c15' },
 ]
 const selected = ref(0)
 const landing = useTemplateRef('landing')
-const { $gsap } = useNuxtApp()
+const { $gsap, $ScrollTrigger } = useNuxtApp()
 let motion: ReturnType<typeof $gsap.matchMedia> | undefined
 
+watch(locale, async (value) => {
+  try {
+    localStorage.setItem('rovel-language', value)
+  } catch {
+    /* Storage may be disabled. */
+  }
+  await nextTick()
+  $ScrollTrigger.refresh()
+})
+
 onMounted(() => {
+  try {
+    if (localStorage.getItem('rovel-language') === 'en') locale.value = 'en'
+  } catch {
+    /* Keep Chinese as the default. */
+  }
   const root = landing.value!
   motion = $gsap.matchMedia(root)
   motion.add('(prefers-reduced-motion: no-preference)', () => {
@@ -35,11 +58,24 @@ onMounted(() => {
         : b.top - a.top + (b.height - a.height) / 2
     }
     gsap.set([slot, '.thread'], { visibility: 'hidden' })
-    gsap.from('.camera', {
-      rotation: -3,
+    gsap.from('.camera-body', {
+      rotation: 5,
       y: 26,
       duration: 1,
       ease: 'power3.out',
+    })
+    // Separate scroll transforms from the one-time entrance on the inner body.
+    gsap.to('.camera', {
+      yPercent: () => (window.innerWidth <= 760 ? 21 : 35),
+      rotation: -1,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: 0.32,
+        invalidateOnRefresh: true,
+      },
     })
     gsap.to('h1', {
       yPercent: -28,
@@ -215,24 +251,55 @@ onBeforeUnmount(() => motion?.revert())
         ><img src="/images/logo.webp" alt="" />Rovel Cam</a
       >
       <nav>
-        <a href="#load">装卷</a><a href="#shoot">拍摄</a
-        ><a href="#develop">暗房</a><a href="#album">相册</a>
+        <a
+          v-for="(id, i) in ['load', 'shoot', 'develop', 'album']"
+          :key="id"
+          :href="'#' + id"
+          >{{ t.nav[i] }}</a
+        >
       </nav>
-      <a class="action" href="#load">探索相机　↓</a>
+      <div class="actions">
+        <div
+          class="languages"
+          :data-locale="locale"
+          role="group"
+          :aria-label="locale === 'zh' ? '语言' : 'Language'"
+        >
+          <button
+            lang="zh-CN"
+            aria-label="中文"
+            :aria-pressed="locale === 'zh'"
+            @click="locale = 'zh'"
+          >
+            中
+          </button>
+          <button
+            lang="en"
+            aria-label="English"
+            :aria-pressed="locale === 'en'"
+            @click="locale = 'en'"
+          >
+            Eng
+          </button>
+        </div>
+        <a class="action" href="#load">{{ t.action }} ↓</a>
+      </div>
     </header>
     <main>
       <div class="hero">
         <h1>Rovel Cam</h1>
         <div class="camera">
-          <img
-            v-for="(finish, i) in finishes"
-            :key="finish.id"
-            :src="'/images/' + finish.id + '.webp'"
-            :alt="finish.name + '机身'"
-            :aria-hidden="i !== selected"
-            :class="{ active: i === selected }"
-            :fetchpriority="i === 0 ? 'high' : 'low'"
-          />
+          <div class="camera-body">
+            <img
+              v-for="(finish, i) in finishes"
+              :key="finish.id"
+              :src="'/images/' + finish.id + '.webp'"
+              :alt="t.names[i]"
+              :aria-hidden="i !== selected"
+              :class="{ active: i === selected }"
+              :fetchpriority="i === 0 ? 'high' : 'low'"
+            />
+          </div>
         </div>
         <div class="spool">
           <img class="film" src="/images/film.webp" alt="Memory 400" />
@@ -240,20 +307,24 @@ onBeforeUnmount(() => motion?.revert())
         <div class="meta">
           <div>
             <div class="micro">35MM FILM CAMERA APP</div>
-            <div class="slogan">按下快门，<br />把答案交给时间<i>。</i></div>
+            <div class="slogan">
+              {{ t.tag[0] }}<br />{{ t.tag[1] }}<i>{{ t.tag[2] }}</i>
+            </div>
           </div>
-          <a class="down" href="#load">SCROLL<span>↓</span></a>
+          <a class="down" :aria-label="t.scroll" href="#load"
+            >SCROLL<span>↓</span></a
+          >
           <div class="pick">
-            机身外观　/　<span aria-live="polite">{{
-              finishes[selected].name
+            {{ t.finish }}　/　<span aria-live="polite">{{
+              t.names[selected]
             }}</span>
             <div class="palette">
               <button
                 v-for="(finish, i) in finishes"
                 :key="finish.id"
                 type="button"
-                :aria-label="finish.name"
-                :title="finish.name"
+                :aria-label="t.names[i]"
+                :title="t.names[i]"
                 :aria-pressed="selected === i"
                 :style="{ background: finish.color }"
                 @click="selected = i"
@@ -265,23 +336,20 @@ onBeforeUnmount(() => motion?.revert())
       <section class="row dark" id="load">
         <div>
           <div class="number">01　/　LOAD</div>
-          <h2>从装一卷胶片<br />开始。</h2>
+          <h2>{{ t.load.heading[0] }}<br />{{ t.load.heading[1] }}</h2>
           <p>
-            打开后盖，放入胶卷，拉出片头。合上后盖，这一卷的色彩和感光度就定下来了。
+            {{ t.load.body }}
           </p>
         </div>
         <div class="stages">
-          <img
-            src="/images/loaded.webp"
-            alt="胶卷装入片仓，片头固定在右侧收卷轴"
-          />
+          <img src="/images/loaded.webp" :alt="t.load.alt" />
           <FilmCartridge />
           <div class="rear-door" aria-hidden="true"></div>
         </div>
       </section>
       <section class="shoot" id="shoot">
         <figure class="finder">
-          <img src="/images/finder.webp" alt="取景器里的湖边落日" />
+          <img src="/images/finder.webp" :alt="t.shoot.alt" />
           <div class="shutter"></div>
           <div class="counter" aria-hidden="true">
             <span>01<br />02</span>
@@ -289,44 +357,46 @@ onBeforeUnmount(() => motion?.revert())
         </figure>
         <div class="copy">
           <div class="number">02　/　SHOOT</div>
-          <h2>拍完这一张，<br />拨一下过片轮。</h2>
+          <h2>{{ t.shoot.heading[0] }}<br />{{ t.shoot.heading[1] }}</h2>
           <p>
-            取景器里只有眼前的风景。快门响过，没有回放。等拍完整卷，再看那天的光是什么颜色。
+            {{ t.shoot.body }}
           </p>
         </div>
       </section>
       <section class="row" id="develop">
         <figure class="tray">
-          <img src="/images/darkroom.webp" alt="暗房冲印界面" />
+          <img src="/images/darkroom.webp" :alt="t.develop.alt" />
           <div class="emulsion"></div>
         </figure>
         <div>
           <div class="number">03　/　DEVELOP</div>
-          <h2>在暗房里，<br />等影像浮现。</h2>
+          <h2>{{ t.develop.heading[0] }}<br />{{ t.develop.heading[1] }}</h2>
           <p>
-            倒卷，取出胶卷，送进暗房。看着计时器走过显影、停显、定影和水洗，直到整卷照片冲印完成。
+            {{ t.develop.body }}
           </p>
         </div>
       </section>
       <section class="row dark" id="album">
         <div>
           <div class="number">04　/　ALBUM</div>
-          <h2>一卷胶片，<br />一本相册。</h2>
+          <h2>{{ t.album.heading[0] }}<br />{{ t.album.heading[1] }}</h2>
           <p>
-            从第一张翻到最后一张。那片湖、那座栈桥，还有落日余晖，都留在同一本相册里。
+            {{ t.album.body }}
           </p>
         </div>
         <figure class="book">
-          <img src="/images/album.webp" alt="相册里相邻的两幅湖畔照片" />
+          <img src="/images/album.webp" :alt="t.album.alt" />
           <div class="page"></div>
         </figure>
       </section>
       <div class="end">
         <img src="/images/logo.webp" alt="Rovel Cam" />
         <h2>Rovel Cam</h2>
-        <p>按下快门，把答案交给时间。</p>
+        <p>{{ t.tag.join('') }}</p>
       </div>
     </main>
-    <footer>© ROVEL CAM <a href="#top">回到顶部 ↑</a></footer>
+    <footer>
+      © ROVEL CAM <a href="#top">{{ t.top }} ↑</a>
+    </footer>
   </div>
 </template>

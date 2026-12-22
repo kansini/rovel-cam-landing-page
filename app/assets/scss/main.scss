@@ -52,8 +52,44 @@ nav {
   gap: 3vw;
   font-size: 14px;
 }
-nav a:hover,
-footer a:hover {
+nav a {
+  position: relative;
+  padding-block: 12px;
+  line-height: 20px;
+
+  // Two viewfinder corners frame the label without moving adjacent links.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border: solid var(--red);
+    opacity: 0;
+    pointer-events: none;
+  }
+  &::before {
+    top: 7px;
+    left: -10px;
+    border-width: 1.5px 0 0 1.5px;
+    transform: translate(-4px, -3px);
+  }
+  &::after {
+    bottom: 7px;
+    right: -10px;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translate(4px, 3px);
+  }
+  &:is(:hover, :focus-visible) {
+    color: var(--red);
+    &::before,
+    &::after {
+      opacity: 1;
+      transform: translate(0);
+    }
+  }
+}
+footer a:is(:hover, :focus-visible) {
   color: var(--red);
 }
 .action {
@@ -63,8 +99,21 @@ footer a:hover {
   padding: 13px 23px;
   font-size: 14px;
 }
-.action:hover {
+.action:is(:hover, :focus-visible) {
   background: var(--red);
+}
+@media (prefers-reduced-motion: no-preference) {
+  nav a,
+  footer a {
+    transition: color 180ms ease;
+  }
+  nav a::before,
+  nav a::after {
+    transition: opacity 160ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .action {
+    transition: background-color 180ms ease;
+  }
 }
 .hero {
   position: relative;
@@ -144,7 +193,7 @@ h1 {
   gap: 15px;
   margin: 18px 4px 5px;
 }
-button {
+.palette button {
   width: 26px;
   height: 26px;
   border-radius: 50%;
@@ -152,8 +201,8 @@ button {
   cursor: pointer;
   outline-offset: 4px;
 }
-button[aria-pressed='true'],
-button:hover {
+.palette button[aria-pressed='true'],
+.palette button:hover {
   outline: 1px solid;
 }
 .down {
@@ -501,5 +550,96 @@ figure img,
 @media (max-width: 760px) {
   #load p {
     max-width: 74vw;
+  }
+}
+
+.camera-body {
+  position: absolute;
+  inset: 0;
+}
+.actions,
+.languages {
+  display: flex;
+  align-items: center;
+}
+.actions {
+  gap: clamp(8px, 1.5vw, 24px);
+}
+.languages {
+  --step: clamp(35px, 4vw, 42px);
+  position: relative;
+  padding: 3px;
+  border-radius: 99px;
+  background: #e6e2d8;
+  box-shadow: inset 0 1px 3px #38261225, 0 1px #fff9;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 3px auto 3px 3px;
+    width: var(--step);
+    border-radius: inherit;
+    background: linear-gradient(#fffdf8, #f8f5ee);
+    box-shadow: 0 1px 3px #392d1e38, inset 0 1px white;
+  }
+  &[data-locale='en']::before {
+    transform: translateX(100%);
+  }
+  button {
+    position: relative;
+    width: var(--step);
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: #625f57;
+    font: 600 13px/1 Arial, 'PingFang SC', sans-serif;
+    cursor: pointer;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -5px 0;
+    }
+    &[aria-pressed='true'], &:hover {
+      color: var(--red);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 2px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &::before {
+      transition: transform 240ms cubic-bezier(.22, 1, .36, 1);
+    }
+    button {
+      transition: color 160ms;
+    }
+  }
+}
+html:lang(en) .slogan {
+  font-size: 2.4vw;
+}
+@media (max-width: 760px) {
+  html:lang(en) .slogan {
+    font-size: 7vw;
+  }
+  html:lang(en) h2 {
+    font-size: clamp(29px, 8vw, 46px);
+  }
+  .action {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .brand {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .languages {
+    --step: 32px;
+  }
+  .action {
+    padding-inline: 8px;
   }
 }
