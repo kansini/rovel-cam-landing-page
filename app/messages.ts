@@ -30,8 +30,8 @@ export const messages = {
     },
     album: {
       heading: ['一卷胶片，', '一本相册。'],
-      body: '从第一张翻到最后一张。那片湖、那座栈桥，还有落日余晖，都留在同一本相册里。',
-      alt: '相册里相邻的两幅湖畔照片',
+      body: '翻过半透明的隔纸，路灯下的树、街角的单车，按拍摄顺序重回眼前。',
+      alt: '翻看 MEMORY 400 相册中的十二张夜景照片',
     },
   },
   en: {
@@ -71,8 +71,8 @@ export const messages = {
     },
     album: {
       heading: ['One roll.', 'One album.'],
-      body: 'Turn the pages from first frame to last. The lake, the pier and the last light of day stay together in one album.',
-      alt: 'Two lakeside photos on facing album pages',
+      body: 'Lift the translucent sheet to rediscover a tree under a streetlight and bicycles on the corner. Each roll becomes an album in the order you shot it.',
+      alt: 'Flipping through twelve nighttime photos in the MEMORY 400 album',
     },
   },
 }

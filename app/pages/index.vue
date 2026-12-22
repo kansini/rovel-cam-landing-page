@@ -205,17 +205,6 @@ onMounted(() => {
         scrub: 0.5,
       },
     })
-    gsap.from('.page', {
-      rotationY: -179,
-      transformOrigin: 'left center',
-      ease: 'power1.inOut',
-      scrollTrigger: {
-        trigger: '.book',
-        start: 'top 92%',
-        end: 'center 54%',
-        scrub: 0.45,
-      },
-    })
     for (const copy of root.querySelectorAll('section h2')) {
       gsap.from(copy.parentElement!.children, {
         y: 22,
@@ -349,10 +338,7 @@ onBeforeUnmount(() => motion?.revert())
             {{ t.album.body }}
           </p>
         </div>
-        <figure class="book">
-          <img src="/images/album.webp" :alt="t.album.alt" />
-          <div class="page"></div>
-        </figure>
+        <AlbumDemo />
       </section>
       <div class="end">
         <img src="/images/logo.webp" alt="Rovel Cam" />
