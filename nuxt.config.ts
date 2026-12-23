@@ -15,8 +15,7 @@ export default defineNuxtConfig({
         innerHTML: `(() => {
           let theme
           try { theme = localStorage.getItem('rovel-theme') } catch {}
-          document.documentElement.dataset.theme = theme === 'dark' || theme === 'light'
-            ? theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark'
         })()`,
       }],
       htmlAttrs: { lang: 'zh-CN' },

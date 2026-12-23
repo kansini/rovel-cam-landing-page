@@ -47,7 +47,7 @@ onBeforeUnmount(() => clearTimeout(timer))
       :aria-pressed="selected === 'en'"
       @click="select('en')"
     >
-      Eng
+      EN
     </button>
   </div>
 </template>

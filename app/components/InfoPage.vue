@@ -8,7 +8,7 @@ const props = defineProps<{
 const title = computed(() => props.support ? t.value.support : t.value.privacy)
 const label = computed(() => locale.value === 'zh' ? '帮助与反馈' : 'Help & feedback')
 useHead(() => ({
-  title: title.value + ' · Rovel Cam',
+  title: title.value + ' · ' + t.value.appName,
   htmlAttrs: { lang: locale.value === 'zh' ? 'zh-CN' : 'en' },
   meta: [{ name: 'description', content: props.copy.intro }],
 }))
@@ -18,7 +18,7 @@ useHead(() => ({
   <div id="top">
     <SiteHeader>
       <NuxtLink class="brand" to="/"
-        ><img src="/images/logo.webp" alt="" />Rovel Cam</NuxtLink
+        ><img src="/images/logo.webp" alt="" />{{ t.appName }}</NuxtLink
       >
       <div class="actions">
         <LanguageSwitch />

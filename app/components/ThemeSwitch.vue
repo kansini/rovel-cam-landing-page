@@ -68,13 +68,11 @@ function toggle() {
   width: 40px;
   aspect-ratio: 1;
   padding: 0;
-  border-radius: 50%;
-  border: 1px solid var(--rule);
+  border: 0;
   background: transparent;
   color: inherit;
   cursor: pointer;
   &:is(:hover, :focus-visible) {
-    border-color: currentColor;
     color: var(--red);
   }
   .sun { display: none; }

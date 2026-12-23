@@ -26,7 +26,7 @@ const apps = [
         <rect x="2" y="4" width="20" height="16" rx="4" />
         <path d="m3 6 7.2 5.6a3 3 0 0 0 3.6 0L21 6" />
       </svg>
-      {{ t.contact }} <u>{{ contactEmail }}</u>
+      {{ t.contact }} <span>{{ contactEmail }}</span>
     </a>
     <NuxtLink to="/privacy">{{ t.privacy }}</NuxtLink>
     <NuxtLink to="/support">{{ t.support }}</NuxtLink>
@@ -68,8 +68,13 @@ footer {
   border: 1px solid currentColor;
   border-radius: 99px;
   padding-inline: 16px;
-  u {
-    text-underline-offset: 4px;
+  &:is(:hover, :focus-visible) {
+    background-color: #ab0603;
+    border-color: #ab0603;
+    color: #fff;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
   }
 }
 .more-apps {

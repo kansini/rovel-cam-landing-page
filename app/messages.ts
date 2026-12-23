@@ -1,9 +1,10 @@
 export const contactEmail = 'flood_flink@163.com'
 export const messages = {
   zh: {
-    title: 'Rovel Cam · 一卷相机',
+    appName: '一卷 · 相机',
+    title: 'Rovel Cam · 一卷 · 相机',
     description: '从装卷、过片到暗房冲印，用 Rovel Cam 体验胶片摄影。',
-    nav: ['装卷', '拍摄', '暗房', '相册'],
+    nav: ['首页', '装卷', '拍摄', '暗房', '相册', '下载'],
     action: '探索相机',
     tag: ['按下快门，', '把答案交给时间', '。'],
     finish: '机身外观',
@@ -36,10 +37,11 @@ export const messages = {
     },
   },
   en: {
+    appName: 'Rovel Cam',
     title: 'Rovel Cam · Film Camera',
     description:
       'Load a roll, advance the film and develop your photos in the Rovel Cam darkroom.',
-    nav: ['Load', 'Shoot', 'Darkroom', 'Album'],
+    nav: ['Home', 'Load', 'Shoot', 'Darkroom', 'Album', 'Download'],
     action: 'Explore',
     tag: ['Press the shutter. ', 'Let time do the rest', '.'],
     finish: 'Finish',

@@ -19,6 +19,8 @@ const finishes = [
   },
   { id: 'ruby', color: '#970c15' },
 ]
+const navIds = ['top', 'load', 'shoot', 'develop', 'album', 'download']
+const activeSection = ref('top')
 const selected = ref(1)
 const landing = useTemplateRef('landing')
 const { $gsap, $ScrollTrigger } = useNuxtApp()
@@ -32,6 +34,47 @@ watch(locale, async () => {
 onMounted(() => {
   const root = landing.value!
   motion = $gsap.matchMedia(root)
+  motion.add('(min-width: 761px)', () => {
+    const sections = navIds.slice(1).map(id => root.querySelector('#' + id)!)
+    const nav = root.querySelector('header nav')!
+    const links = Array.from(nav.querySelectorAll('a'))
+    const dot = nav.querySelector<HTMLElement>('.nav-dot')!
+    let starts: number[] = []
+    let centers: number[] = []
+
+    function updateSection(force = false) {
+      const y = window.scrollY
+      const next = starts.findIndex(start => start > y)
+      const index = next < 0 ? sections.length : next
+      if (!force && activeSection.value === navIds[index]) return
+      activeSection.value = navIds[index]!
+      dot.style.transform = `translate3d(${centers[index]}px, 0, 0)`
+    }
+
+    function measure() {
+      const offset = window.scrollY - window.innerHeight * 0.4
+      starts = sections.map(section => section.getBoundingClientRect().top + offset)
+      // On tall screens the download section may never reach the 40% line.
+      const bottom = document.documentElement.scrollHeight - window.innerHeight
+      starts[starts.length - 1] = Math.min(starts[starts.length - 1]!, bottom - 2)
+      centers = links.map(link => link.offsetLeft + link.offsetWidth / 2)
+      updateSection(true)
+    }
+
+    const onScroll = () => updateSection()
+    const observer = new ResizeObserver(measure)
+    observer.observe(nav)
+    observer.observe(root)
+    measure()
+    window.addEventListener('resize', measure)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', onScroll)
+      activeSection.value = 'top'
+    }
+  })
   motion.add('(prefers-reduced-motion: no-preference)', () => {
     const gsap = $gsap
     const spool = root.querySelector<HTMLElement>('.spool')!
@@ -253,23 +296,21 @@ onBeforeUnmount(() => motion?.revert())
   <div id="top" ref="landing">
     <SiteHeader>
       <a class="brand" href="#top"
-        ><img src="/images/logo.webp" alt="" />Rovel Cam</a
+        ><img src="/images/logo.webp" alt="" />{{ t.appName }}</a
       >
       <nav data-copy>
         <a
-          v-for="(id, i) in ['load', 'shoot', 'develop', 'album']"
+          v-for="(id, i) in navIds"
           :key="id"
+          :aria-current="activeSection === id ? 'location' : undefined"
           :href="'#' + id"
           >{{ t.nav[i] }}</a
         >
+        <span class="nav-dot" aria-hidden="true"></span>
       </nav>
       <div class="actions">
         <LanguageSwitch />
         <ThemeSwitch />
-        <a class="action" href="#load"
-          ><span data-copy>{{ t.action }}</span> ↓</a
-        >
-        <IosDownload />
       </div>
     </SiteHeader>
     <main>
@@ -395,7 +436,7 @@ onBeforeUnmount(() => motion?.revert())
         </div>
         <AlbumDemo />
       </section>
-      <div class="end">
+      <div id="download" class="end">
         <img src="/images/logo.webp" alt="Rovel Cam" />
         <h2>Rovel Cam</h2>
         <p data-copy>{{ t.tag.join('') }}</p>

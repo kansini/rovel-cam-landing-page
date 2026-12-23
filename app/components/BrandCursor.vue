@@ -86,6 +86,7 @@ onBeforeUnmount(() => media?.revert())
   &.visible {
     opacity: 1;
   }
+  &::before,
   svg,
   span {
     position: absolute;
@@ -95,8 +96,19 @@ onBeforeUnmount(() => media?.revert())
       scale 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
       opacity 180ms;
   }
+  &::before,
   svg {
     width: 122px;
+  }
+  &::before {
+    content: "";
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  svg {
     fill: #c0996b;
     font:
       10px 'Courier New',
@@ -119,6 +131,7 @@ onBeforeUnmount(() => media?.revert())
     transition: opacity 180ms;
   }
   &.compact {
+    &::before,
     svg {
       opacity: 0;
       scale: 0.35;
