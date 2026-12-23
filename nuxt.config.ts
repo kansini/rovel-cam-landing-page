@@ -2,7 +2,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   builder: 'vite',
   // Set NUXT_PUBLIC_APP_STORE to the numeric App ID or the full store URL.
-  runtimeConfig: { public: { appStore: '' } },
+  runtimeConfig: { public: { appStore: '6850622315' } },
   css: ['~/assets/scss/main.scss'],
   app: {
     head: {
