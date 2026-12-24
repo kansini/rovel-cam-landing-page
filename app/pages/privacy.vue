@@ -21,10 +21,6 @@ const policy = {
         '应用在设备上处理和保存拍摄的照片及胶卷记录。导出时，iOS 版会请求向系统相册添加照片的权限，只写入你选择的成片。导出的副本由系统相册管理，需要在相册中单独删除。',
       ],
       [
-        '会员资格',
-        'iOS 版通过 Apple 的 StoreKit 验证 App Store 交易记录，根据最初获取应用时的版本和日期确认创始会员资格。',
-      ],
-      [
         '访问官网',
         '官网在浏览器本地保存你选择的语言和显示主题。清除本站数据即可移除这些偏好。访问网页时，托管服务商 Netlify 会接收加载页面所需的网络请求，包括 IP 地址和请求路径。',
       ],
@@ -42,10 +38,6 @@ const policy = {
       [
         'Photos and film rolls',
         'The app processes and stores photos and film records on your device. When you export on iOS, the app requests permission to add photos to your library and saves only the developed images you select. Delete exported copies separately in your photo library.',
-      ],
-      [
-        'Membership',
-        'On iOS, Rovel Cam uses Apple’s StoreKit to verify the App Store transaction and check the original app version and acquisition date for founding membership.',
       ],
       [
         'Website visits',
