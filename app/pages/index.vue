@@ -222,30 +222,8 @@ onMounted(() => {
         { yPercent: -50, duration: 0.32, ease: 'steps(5)' },
         '+=0.14',
       )
-    gsap.fromTo(
-      '.tray',
-      { filter: 'sepia(1) saturate(3) brightness(0.65)' },
-      {
-        filter: 'sepia(0) saturate(1) brightness(1)',
-        scrollTrigger: {
-          trigger: '.tray',
-          start: 'top 95%',
-          end: 'center 55%',
-          scrub: 0.4,
-        },
-      },
-    )
-    gsap.from('.emulsion', {
-      opacity: 1,
-      scrollTrigger: {
-        trigger: '.tray',
-        start: 'center 82%',
-        end: 'center 44%',
-        scrub: 0.5,
-      },
-    })
     // Measure the stationary container so moving text never shifts its own trigger.
-    for (const heading of root.querySelectorAll<HTMLElement>('section h2')) {
+    for (const heading of root.querySelectorAll<HTMLElement>('section:not(.darkroom) h2')) {
       const block = heading.parentElement!
       // Keep the outer lines inside the section padding and the finder crop.
       const travel = (i: number) => {
@@ -409,21 +387,9 @@ onBeforeUnmount(() => motion?.revert())
           </p>
         </div>
       </section>
-      <section class="row" id="develop">
-        <figure class="tray">
-          <img src="/images/darkroom.webp" :alt="t.develop.alt" />
-          <div class="emulsion"></div>
-        </figure>
-        <div>
-          <div class="number">03　/　DEVELOP</div>
-          <h2 data-copy>
-            {{ t.develop.heading[0] }}<br />{{ t.develop.heading[1] }}
-          </h2>
-          <p data-copy>
-            {{ t.develop.body }}
-          </p>
-        </div>
-      </section>
+      <div id="develop">
+        <DarkroomDemo />
+      </div>
       <section class="row dark" id="album">
         <div>
           <div class="number">04　/　ALBUM</div>

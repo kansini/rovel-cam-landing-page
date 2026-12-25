@@ -25,7 +25,7 @@ onMounted(() => {
         const compact =
           event.target instanceof Element &&
           !!event.target.closest(
-            'a, button, [role="button"], input, select, textarea',
+            'a, button, [role="button"], input, select, textarea, video',
           )
         el.classList.toggle('compact', compact)
         const x = event.clientX + (compact ? 10 : 17)

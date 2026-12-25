@@ -609,22 +609,6 @@ figure img,
   .shoot h2 {font-size: 2.6vw; margin:1.5vw 0;}
   .shoot p {width: 18.5vw; font-size:clamp(12px,1.08vw,20px);line-height:1.65;}
 }
-.tray {
-  aspect-ratio: 1669/942;
-}
-
-.tray img {
-  border-radius: inherit;
-}
-
-.emulsion {
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(38.4% 58%, 63% 58%, 66% 75.5%, 35.7% 75.5%);
-  background: linear-gradient(120deg, #d17043, #ffc38c);
-  opacity: 0;
-}
-
 .palette button {
   position: relative;
   transition: transform 0.2s;

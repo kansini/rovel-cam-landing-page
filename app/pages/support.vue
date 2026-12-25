@@ -10,7 +10,7 @@ const support = {
       ],
       [
         '为什么拍完后看不到照片？',
-        'Rovel Cam 模拟胶片相机的拍摄过程。拍完整卷后，倒卷并进入暗房冲印。冲印完成后，就能在相册柜里找到这卷照片。',
+        '拍完整卷后，倒卷并取出胶卷。进入暗房，按提示亲手冲印，或点「自动冲洗」。等照片全部挂好后，点「收入相册」并确认，就能在相册柜里找到这一卷。',
       ],
       [
         '照片无法保存到 iPhone 相册怎么办？',
@@ -28,7 +28,7 @@ const support = {
       ],
       [
         'Where can I see the photos I just took?',
-        'Rovel Cam follows the rhythm of a film camera. Finish the roll, rewind it and develop it in the darkroom. You can then find the roll on your album shelf.',
+        'Finish the roll, rewind it and remove it from the camera. In the darkroom, follow the prompts or tap “Auto process”. Once all the prints are hanging, tap “Add to Albums” and confirm. You’ll find the roll on your album shelf.',
       ],
       [
         'Why can’t I export photos to my iPhone?',

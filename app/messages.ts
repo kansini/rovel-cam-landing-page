@@ -26,9 +26,11 @@ export const messages = {
       alt: '方形取景器中的雨雾海岸与撑红伞的背影，左右显示感光度、快门速度、变焦和定时器',
     },
     develop: {
-      heading: ['在暗房里，', '等影像浮现。'],
-      body: '倒卷，取出胶卷，送进暗房。看着计时器走过显影、停显、定影和水洗，直到整卷照片冲印完成。',
-      alt: '暗房冲印界面',
+      heading: ['在暗房里，', '亲手冲印。'],
+      body: '装片、摇罐，抽出底片。选好相纸，推入片夹曝光。倒入显影液，看影像慢慢浮现，再把照片一张张挂起。也可以随时切换到自动冲洗。',
+      alt: '从装片到晾晒的暗房冲印演示',
+      play: '播放冲印演示',
+      stages: ['装片', '罐洗', '取片', '放大曝光', '显影', '漂定', '水洗', '晾晒'],
     },
     album: {
       heading: ['一卷胶片，', '一本相册。'],
@@ -69,9 +71,11 @@ export const messages = {
       alt: 'A person holding a red umbrella by the misty sea in the square viewfinder with ISO, shutter speed, zoom and timer controls',
     },
     develop: {
-      heading: ['Watch the image', 'come to life.'],
-      body: 'Rewind the film and take it to the darkroom. Follow the timer through the developer, stop bath, fixer and final wash.',
-      alt: 'A print developing in the darkroom',
+      heading: ['Make prints', 'by hand.'],
+      body: 'Develop the film, expose the paper and watch the image appear. Hang each print to dry, or switch to automatic processing at any step.',
+      alt: 'Darkroom demo from loading the reel to hanging the prints',
+      play: 'Play darkroom demo',
+      stages: ['Load', 'Develop film', 'Lift negatives', 'Expose', 'Develop print', 'Bleach-fix', 'Rinse', 'Hang to dry'],
     },
     album: {
       heading: ['One roll.', 'One album.'],
